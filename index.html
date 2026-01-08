@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Annual Safety Assessment 2025</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0}
+.container{max-width:900px;margin:40px auto;background:#fff;padding:30px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,0.1)}
+h2{margin-top:0;color:#333}
+.timer{position:fixed;top:20px;right:30px;font-size:22px;font-weight:bold;color:green;background:#fff;padding:8px 16px;border-radius:5px;box-shadow:0 2px 5px rgba(0,0,0,0.1)}
+.option{margin:10px 0;padding:10px;background:#f9f9f9;border-radius:5px;cursor:pointer}
+.option:hover{background:#e9ecef}
+button{padding:10px 20px;font-size:16px;background:#007bff;color:#fff;border:none;border-radius:5px;cursor:pointer}
+button:disabled{background:#ccc;cursor:not-allowed}
+button:hover:not(:disabled){background:#0056b3}
+.hidden{display:none}
+.section{font-weight:bold;color:#555;margin-bottom:10px;font-size:18px}
+input{width:100%;padding:10px;margin:8px 0;border:1px solid #ddd;border-radius:5px;font-size:16px}
+#question{font-size:20px;margin:20px 0;color:#333}
+</style>
+</head>
+<body>
+<div class="timer hidden" id="timer">60:00</div>
+
+<!-- Page 1: Instructions -->
+<div class="container" id="page1">
+  <h2>Safety Assessment Instructions</h2>
+  <p><b>Note:</b> Question paper is divided into six safety topics:<br>
+  Topic 1: Defensive Driving<br>
+  Topic 2: LOTO<br>
+  Topic 3: Electrical Safety<br>
+  Topic 4: PPE<br>
+  Topic 5: Ergonomics<br>
+  Topic 6: Fire Safety<br>
+  Each Topic Contains 10 Questions.<br>
+  Total No. of Questions in this paper is 60 (10x6).</p>
+  <p>You have <b>60 Minutes</b> to complete the Assessment.</p>
+  <button onclick="showDetails()">Start Assessment</button>
+</div>
+
+<!-- Page 2: Candidate Details -->
+<div class="container hidden" id="page2">
+  <h2>Candidate Details</h2>
+  <input id="cname" placeholder="Full Name *">
+  <input id="cbranch" placeholder="Branch *">
+  <input id="ccode" placeholder="Employee Code *">
+  <button onclick="startExam()">Let's Go</button>
+</div>
+
+<!-- Page 3: Questions -->
+<div class="container hidden" id="page3">
+  <div class="section" id="section"></div>
+  <h3 id="question"></h3>
+  <div id="options"></div>
+  <button id="nextBtn" disabled onclick="nextQ()">Next</button>
+</div>
+
+<!-- Page 4: Thank You -->
+<div class="container hidden" id="page4">
+  <h2>Thank You!</h2>
+  <p>You have completed the assessment. No score is displayed to candidates.</p>
+</div>
+
+<script>
+// ===== QUESTIONS (same as earlier) =====
+const questions = [
+  {sec:"Defensive Driving",q:"What is Defensive Driving?",o:["Driving as fast as possible","Driving to prevent accidents by being aware and cautious","Only following traffic signals","Ignoring other road users"],correct:"B"},
+  {sec:"Defensive Driving",q:"Which of the following is NOT a common cause of vehicle accidents?",o:["Tailgating","Using mobile phones while driving","Regular vehicle maintenance","Driving under the influence of alcohol"],correct:"C"},
+  {sec:"Defensive Driving",q:"What must drivers do when an emergency vehicle with flashing lights approaches?",o:["Speed up to avoid them","Yield and pull over safely","Ignore and keep driving","Honk continuously"],correct:"B"},
+  {sec:"Defensive Driving",q:"What should you do if you are dazzled by another vehicle's main beam?",o:["Keep driving as normal","Pull over and give your eyes time to recover","Flash your headlights back","Speed up to pass quickly"],correct:"B"},
+  {sec:"Defensive Driving",q:"How often should you move your eyes to scan while driving?",o:["Every 2 seconds","Every 10 seconds","Only when changing lanes","Only when looking ahead"],correct:"A"},
+  {sec:"Defensive Driving",q:"What does a driver's attitude affect?",o:["The vehicle's fuel consumption","Their driving standard and accident risk","The type of car they should drive","How fast other vehicles drive"],correct:"B"},
+  {sec:"Defensive Driving",q:"What footwear is recommended for drivers?",o:["Shoes that slip easily","Footwear properly fastened and won't slip off","Flip-flops or slippers","Barefoot"],correct:"B"},
+  {sec:"Defensive Driving",q:"On which type of road do only 5% of accidents occur, but they account for 35% of total road accidents in India?",o:["Rural roads","National Highways","Urban streets","State highways"],correct:"B"},
+  {sec:"Defensive Driving",q:"What is the probability of accidents occurring at night compared to daytime in India?",o:["Twice as likely","Four times as likely","Eight times as likely","Same likelihood"],correct:"C"},
+  {sec:"Defensive Driving",q:"Which principle is fundamental to defensive driving according to your training material?",o:["Assume all other drivers are law-abiding","Focus only on traffic signals","Drive to prevent accidents despite others' mistakes","Trust right-of-way always"],correct:"C"},
+
+  {sec:"LOTO",q:"What does LOTO stand for?",o:["Lock Out Tag Out","Lock Off Turn Off","Look Out Take Off","Lift Operation Turn Over"],correct:"A"},
+  {sec:"LOTO",q:"What is the main purpose of LOTO?",o:["To speed up machine operation","To protect employees from unexpected energization during maintenance","To increase production","To operate machinery remotely"],correct:"B"},
+  {sec:"LOTO",q:"Who is an Authorized Employee in LOTO context?",o:["Someone who operates the machine normally","Someone who locks out machines for maintenance","A visitor at the workplace","Anyone nearby the equipment"],correct:"B"},
+  {sec:"LOTO",q:"Which of these is NOT a typical hazardous energy source?",o:["Electrical","Thermal","Electrical appliances in office","Pneumatic"],correct:"C"},
+  {sec:"LOTO",q:"What must be done before removing a lockout device?",o:["Just remove it quickly","Use a checklist to ensure safety and that the person removing it is the one who applied it","Ask a colleague to remove it","Remove it only during emergencies"],correct:"B"},
+  {sec:"LOTO",q:"What device physically prevents release of hazardous energy?",o:["Energy Isolating Device","Warning sign","Safety glove","Safety helmet"],correct:"A"},
+  {sec:"LOTO",q:"What should be done if servicing lasts longer than one shift?",o:["Remove lock and restart the machine","Reapply lockout before the next shift","Ignore lockout for next shift","Delegate lock removal to next shift workers"],correct:"B"},
+  {sec:"LOTO",q:"Which is one of the Fatal Five causes of LOTO injuries?",o:["Failure to stop equipment","Equipment overuse","Lack of lighting","Improper PPE use"],correct:"A"},
+  {sec:"LOTO",q:"What is a key responsibility of an Affected Employee during LOTO?",o:["Performing maintenance","Operating machinery under lockout conditions","Being aware that machinery is locked out and not attempting to use it","Removing lockout devices"],correct:"C"},
+  {sec:"LOTO",q:"What step should be taken before re-energizing equipment after maintenance?",o:["Inform everyone, ensure tools removed and no one is in danger","Remove locks immediately without informing","Start machine quietly","Skip inspection for speed"],correct:"A"},
+
+  {sec:"Electrical Safety",q:"What is the unit of electrical current?",o:["Volts","Amps","Ohms","Watts"],correct:"B"},
+  {sec:"Electrical Safety",q:"What does Ohm's Law describe?",o:["Voltage, current, and resistance relationship","Temperature fluctuations","Power usage over time","Electrical wiring colour codes"],correct:"A"},
+  {sec:"Electrical Safety",q:"Which of these is a conductor?",o:["Rubber","Wood","Copper","Glass"],correct:"C"},
+  {sec:"Electrical Safety",q:"What is Arc Flash?",o:["A light bulb turning on","An electric arc producing heat, light, and pressure","Flickering of lights in a home","Normal power supply"],correct:"B"},
+  {sec:"Electrical Safety",q:"What PPE should be used for electrical work?",o:["Arc-rated clothing and electrically rated footwear","Regular cotton clothes and sandals","Plastic gloves only","Sunglasses and baseball cap"],correct:"A"},
+  {sec:"Electrical Safety",q:"Which organization publishes NFPA 70E?",o:["OSHA","NFPA","FDA","IEEE"],correct:"B"},
+  {sec:"Electrical Safety",q:"What happens to current flowing through the body?",o:["Nothing","Can cause muscle contraction and cardiac arrest","Increases energy levels","Cools the body"],correct:"B"},
+  {sec:"Electrical Safety",q:"What is the Flash Protection Boundary?",o:["Distance at which you might get a just-curable burn from arc flash","Distance from the fire extinguisher","Minimum safe parking distance","Distance to emergency exit"],correct:"A"}, 
+  {sec:"Electrical Safety",q:"What is the main hazard of an Arc Blast?",o:["Falling objects","Pressure waves with extreme heat causing burns and injuries","Loud noise only","Water splashes"],correct:"B"},
+  {sec:"Electrical Safety",q:"Electrical accidents primarily happen due to which factor?",o:["Lack of proper PPE, unsafe work practices, or accidental contact with energized parts","Using new equipment","Excessive paperwork","Working outdoors"],correct:"A"},
+
+  {sec:"PPE",q:"What is the main function of a safety helmet at the workplace?",o:["To keep the worker warm","To protect against head injuries from falling or flying objects","To block sunlight only","To cover the hair"],correct:"B"},
+  {sec:"PPE",q:"Safety goggles are primarily used to protect which part of the body?",o:["Ears","Eyes","Head","Nose"],correct:"B"},
+  {sec:"PPE",q:"What should you check about your safety goggles before use?",o:["If they are stylish","If they offer protection against specific exposure, do not distort vision, and fit properly","If they match your uniform","If they are expensive"],correct:"B"},
+  {sec:"PPE",q:"What does an earplug protect you from?",o:["Dust","Loud or harmful noise","Cold weather","Strong odors"],correct:"B"},
+  {sec:"PPE",q:"Safety gloves should be worn to protect the hands from which of the following?",o:["Only water","Cuts, abrasions, liquids, and for good grip","Perfume","Paint"],correct:"B"},
+  {sec:"PPE",q:"Reflector jackets are important because they...",o:["Look fashionable","Help workers be easily seen, especially in low visibility","Keep workers warm","Repel insects"],correct:"B"},
+  {sec:"PPE",q:"Safety shoes protect your feet from...",o:["Water only","Crushing, punctures, slips, chemicals, and electrical hazards","Sunburn","Soreness"],correct:"B"},
+  {sec:"PPE",q:"When wearing aprons during chemical handling, they should be...",o:["Stylish and comfortable","Impervious to liquids and provide whole body protection against splashes","Made of wool","Short in length"],correct:"B"},
+  {sec:"PPE",q:"What is the most important aspect of using safety gloves?",o:["Colour and size","Maintenance, regular inspection, and replacing if worn or deteriorated","Using them for all tasks","Sharing with colleagues"],correct:"B"},
+  {sec:"PPE",q:"If more than one type of PPE needs to be used (e.g., safety goggles and reflector jacket), what must be ensured?",o:["Only one should be worn at a time","Both are compatible with each other and maintain full effectiveness","It does not matter if they fit together","Only check the newer item"],correct:"B"},
+
+  {sec:"Ergonomics",q:"What is ergonomics primarily concerned with?",o:["Fashion and style at workplace","The relationship between workers and their work environment","Increasing work hours","Ignoring worker comfort"],correct:"B"},
+  {sec:"Ergonomics",q:"Which body position is called the Power Zone in ergonomics?",o:["Arms extended straight forward","Back bent forward","Arms close to the body with elbows bent no more than 90 degrees","Standing on tiptoes"],correct:"C"},
+  {sec:"Ergonomics",q:"Which is a common ergonomic injury?",o:["Sprains and strains","Common cold","Broken bones from falls","Headache"],correct:"A"},
+  {sec:"Ergonomics",q:"What is one factor that causes ergonomic injuries?",o:["Correct posture","Lifting heavy loads beyond capability","Wearing PPE","Taking frequent breaks"],correct:"B"},
+  {sec:"Ergonomics",q:"Which of the following helps reduce ergonomic injury risks?",o:["Using improper lifting techniques","Carrying loads away from the body","Using mechanical lifting aids and maintaining correct posture","Twisting the body while lifting"],correct:"C"},
+  {sec:"Ergonomics",q:"When planning manual lifting, which is NOT a consideration?",o:["The weight and size of the load","The nature and shape of the load","The colour of the load","The available lifting aids"],correct:"C"},
+  {sec:"Ergonomics",q:"How should one carry heavy loads to reduce injury?",o:["Close to the body with a firm grip","Away from the body, on one side only","With a loose grip","Using only one hand"],correct:"A"},
+  {sec:"Ergonomics",q:"Why is maintaining the power zone important?",o:["To use stronger muscles and reduce strain","To look professional","To move faster","To avoid wearing PPE"],correct:"A"},
+  {sec:"Ergonomics",q:"What is the maximum recommended manual lifting load for one person to reduce injury risk?",o:["10 kg","25 kg","50 kg","100 kg"],correct:"B"},
+  {sec:"Ergonomics",q:"What is the most serious type of lifting-related injury mentioned?",o:["Knee injury","Back injury","Hand injury","Eye strain"],correct:"B"},
+
+  {sec:"Fire Safety",q:"Which element is NOT part of the fire triangle?",o:["Oxygen","Heat","Water","Fuel"],correct:"C"},
+  {sec:"Fire Safety",q:"Which is the correct acronym for using a fire extinguisher?",o:["SLIP","PULL","P.A.S.S.","FIRE"],correct:"C"},
+  {sec:"Fire Safety",q:"What does the 'S' in PASS stand for?",o:["Squeeze","Shout","Shoot","Stop"],correct:"A"},
+  {sec:"Fire Safety",q:"What is the first thing you should do before using a fire extinguisher?",o:["Run towards the fire","Pull the pin","Squeeze the handle","Sweep the area"],correct:"B"},
+  {sec:"Fire Safety",q:"Class A fires involve which type of fuel?",o:["Liquids and gases","Metals","Trash, wood, paper","Electrical equipment"],correct:"C"},
+  {sec:"Fire Safety",q:"Which type of fire extinguisher is used for electrical equipment fires?",o:["Carbon Dioxide (CO₂)","Water","Wet chemical","Sand bucket"],correct:"A"},
+  {sec:"Fire Safety",q:"What safety precaution must you take before fighting a fire with an extinguisher?",o:["Face the wind","Have an exit at your back","Fight from inside a closed room","Stand near the fire"],correct:"B"},
+  {sec:"Fire Safety",q:"When should you NOT attempt to extinguish a fire?",o:["When the fire is spreading rapidly","When you know what's burning","At the beginning stage","When using an ABC extinguisher"],correct:"A"},
+  {sec:"Fire Safety",q:"Which extinguisher is best for Class K fires (cooking oil and fats)?",o:["Pressurized water","Wet chemical","CO₂","Dry sand"],correct:"B"},
+  {sec:"Fire Safety",q:"What should you do immediately after extinguishing a fire, according to the training?",o:["Leave the area without checking","Continue to monitor for re-ignition","Pour water on the area","Dispose the extinguisher"],correct:"B"}
+];
+
+// ===== STATE =====
+let idx = 0;
+let answers = [];
+let time = 60*60;
+let timerInt = null;
+let cname="",cbranch="",ccode="";
+
+const page1=document.getElementById("page1");
+const page2=document.getElementById("page2");
+const page3=document.getElementById("page3");
+const page4=document.getElementById("page4");
+const timer=document.getElementById("timer");
+const sectionDiv=document.getElementById("section");
+const questionH=document.getElementById("question");
+const optionsDiv=document.getElementById("options");
+const nextBtn=document.getElementById("nextBtn");
+
+// ===== FLOW =====
+function showDetails(){
+  page1.classList.add("hidden");
+  page2.classList.remove("hidden");
+}
+
+function startExam(){
+  cname=document.getElementById("cname").value.trim();
+  cbranch=document.getElementById("cbranch").value.trim();
+  ccode=document.getElementById("ccode").value.trim();
+  if(!cname||!cbranch||!ccode){alert("Please fill Name, Branch and Employee Code.");return;}
+  page2.classList.add("hidden");
+  page3.classList.remove("hidden");
+  timer.classList.remove("hidden");
+  loadQ();
+  timerInt=setInterval(countdown,1000);
+}
+
+function loadQ(){
+  const q=questions[idx];
+  sectionDiv.innerText=q.sec+" (Q "+(idx+1)+" of "+questions.length+")";
+  questionH.innerText=q.q;
+  optionsDiv.innerHTML="";
+  nextBtn.disabled=true;
+  q.o.forEach((opt,i)=>{
+    const letter=String.fromCharCode(65+i);
+    const div=document.createElement("div");
+    div.className="option";
+    div.innerHTML=`<label><input type="radio" name="opt" style="margin-right:8px;"> ${letter}. ${opt}</label>`;
+    div.onclick=()=>selectOpt(letter);
+    optionsDiv.appendChild(div);
+  });
+}
+
+function selectOpt(letter){
+  answers[idx]=letter;
+  nextBtn.disabled=false;
+}
+
+function nextQ(){
+  if(idx<questions.length-1){idx++;loadQ();}
+  else{submitExam();}
+}
+
+function countdown(){
+  time--;
+  const m=Math.floor(time/60);
+  const s=time%60;
+  timer.innerText=m.toString().padStart(2,"0")+":"+s.toString().padStart(2,"0");
+  if(time<=0) submitExam();
+}
+
+// ===== CSV BUILD (1 ROW PER CANDIDATE) =====
+function submitExam(){
+  clearInterval(timerInt);
+  timer.classList.add("hidden");
+  page3.classList.add("hidden");
+  page4.classList.remove("hidden");
+
+  let score=0;
+  questions.forEach((q,i)=>{if(answers[i]===q.correct) score++;});
+
+  let header="Name,Branch,Employee Code,Score";
+  for(let i=0;i<questions.length;i++){
+    header+=`,Q${i+1}_Answer,Q${i+1}_Correct`;
+  }
+  header+="\n";
+
+  let row=`"${cname}","${cbranch}","${ccode}","${score}/60"`;
+  questions.forEach((q,i)=>{
+    const sel=answers[i]||"-";
+    row+=`,"${sel}","${q.correct}"`;
+  });
+  row+="\n";
+
+  let all=localStorage.getItem("safety_results_2025");
+  if(!all){all=header+row;}else{all+=row;}
+  localStorage.setItem("safety_results_2025",all);
+}
+
+// ===== ADMIN DOWNLOAD =====
+document.addEventListener("keydown",function(e){
+  if(e.ctrlKey&&e.shiftKey&&e.key==="A"){
+    const pwd=prompt("Admin password:");
+    if(pwd==="admin2025"){
+      const all=localStorage.getItem("safety_results_2025");
+      if(!all){alert("No results stored yet.");return;}
+      const blob=new Blob([all],{type:"text/csv"});
+      const a=document.createElement("a");
+      a.href=URL.createObjectURL(blob);
+      a.download="assessment_results.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }else if(pwd!==null){
+      alert("Incorrect password.");
+    }
+  }
+});
+</script>
+</body>
+</html>
