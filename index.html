@@ -18,6 +18,10 @@ button:hover:not(:disabled){background:#0056b3}
 input{width:100%;padding:10px;margin:8px 0;border:1px solid #ddd;border-radius:5px;font-size:16px}
 #question{font-size:20px;margin:20px 0;color:#333}
 </style>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+emailjs.init("L9L2f4rsI5IJ2WB_v"); // Free signup at emailjs.com
+</script>
 </head>
 <body>
 <div class="timer hidden" id="timer">60:00</div>
@@ -226,6 +230,14 @@ function submitExam(){
   let all=localStorage.getItem("safety_results_2025");
   if(!all){all=header+row;}else{all+=row;}
   localStorage.setItem("safety_results_2025",all);
+  // Email results to you
+emailjs.send("service_570f9zc", "template_e7exebo", {{
+  name: cname,
+  branch: cbranch,
+  code: ccode,
+  score: score + "/60",
+  answers: JSON.stringify(answers)
+}}).then(() => console.log("Results emailed!"));
 }
 
 // ===== ADMIN DOWNLOAD =====
@@ -250,3 +262,4 @@ document.addEventListener("keydown",function(e){
 </script>
 </body>
 </html>
+
